@@ -121,7 +121,8 @@ button{cursor:pointer}
 .day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:18px;background:var(--glass);border:1px solid var(--edge);font-size:13px;color:var(--soft)}
 .day b{font:600 16px Sora,sans-serif;color:var(--ink)}
 .day i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
-.day.has i{background:var(--or)}
+.dots{display:flex;gap:3px}
+.day .dots i{width:7px;height:7px}
 .day.done i{background:var(--ok)}
 .day.off{background:rgba(143,209,158,.16);border-color:rgba(143,209,158,.55);color:#BFE8C7}
 .day.off i{background:#8FD19E}
@@ -277,7 +278,8 @@ select.in option{background:#132532}
 
 <script>
 {
-const TYPES={calidad:['Calidad','#FF6B1A'],rodaje:['Rodaje','#4FA3D1'],tirada:['Tirada larga','#FF9B45'],fuerza:['Fuerza','#B48CFF'],nado:['Natación','#4FD1C5'],bici:['Bici','#7FD15A'],test:['Test','#FFD24A'],carrera:['Carrera','#FF3D57'],descanso:['Descanso','#6B7C88'],opcional:['Opcional','#8E8E93']};
+const TYPES={calidad:['Calidad','#FF4D4D'],rodaje:['Rodaje','#FF4D4D'],tirada:['Tirada larga','#FF4D4D'],fuerza:['Fuerza','#FFC83D'],nado:['Natación','#4FD1C5'],bici:['Bici','#FF4D4D'],test:['Test','#FF4D4D'],carrera:['Carrera','#FF4D4D'],descanso:['Descanso','#8FD19E'],opcional:['Opcional','#8E8E93']};
+function tchip(t){const dark=t[1]==='#FFC83D'||t[1]==='#8FD19E';return `<span class="chip" style="background:${t[1]};border-color:${t[1]};color:${dark?'#0D1A24':'#fff'}">${esc(t[0])}</span>`}
 const ZONES=[['Z1','Recuperación','más lento de 6:40','RPE 2–3 · menos de 130 ppm',18],['Z2','Rodaje','6:00–6:35','RPE 3–4 · 130–150 ppm, tope 170 en subidas',35],['RM','Ritmo de media','4:58','RPE 6–7 · el ritmo del 11 de abril',62,1],['U','Umbral','4:55–5:05','RPE 7 · duro, sostenible 30–40\'',70],['I','Intervalos','4:30–4:40','RPE 8–9 · series de 3–5\'',85],['R','Rápido','4:15–4:25','RPE 9 · series cortas',96]];
 const RACES=[['2026-12-31','San Silvestre 5K','Suave, con amigos'],['2027-03-06','5K de control','Test para fijar el reto del sub-20'],['2027-04-11','Media Vig-Bay','Vigo → Baiona · bajar de 1:45'],['2027-05-08','Trifecta Spartan','8–9 may · San Agustín del Guadalix'],['2027-06-15','Triatlón sprint','Junio · fecha por cerrar',1]];
 const PHASES=[['2026-12-07','2026-12-23','Fase 0 · Base'],['2026-12-24','2027-01-10','Navidad · parón'],['2027-01-11','2027-04-11','Bloque 1 · Media'],['2027-04-12','2027-05-09','Bloque 2 · Spartan'],['2027-05-10','2027-06-30','Bloque 3 · Triatlón']];
@@ -326,9 +328,9 @@ function renderHoy(){
   else if(!nxt){box.innerHTML=`<div class="td-head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg></div><div><h3>${all.some(s=>s.date===today)?'Hoy toca descanso':'Sin entrenos cargados'}</h3><p>Rocío está preparando tus próximas sesiones.</p></div></div>`}
   else{
     const t=TYPES[nxt.type]||TYPES.rodaje,isT=nxt.date===today;
-    box.innerHTML=`<div class="td-head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 3 3h3"/></svg></div><div><h3>${esc(nxt.title)}</h3><p>${isT?'Hoy':esc(fmtDay(nxt.date))}</p></div><button class="go" data-open="${esc(nxt.id)}" aria-label="Abrir entreno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div><div class="td-big">${nxt.km?`<span class="num">${esc(nf(+nxt.km))}</span><span>km</span>`:nxt.min?`<span class="num">${esc(nxt.min)}</span><span>min</span>`:''}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip or">${esc(t[0])}</span>${nxt.zone?`<span class="chip">${esc(nxt.zone)}</span>`:''}${isDone(nxt.id)?'<span class="chip ok">Hecho</span>':''}</div>`;
+    box.innerHTML=`<div class="td-head"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="13" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3 4 1 3 3h3"/></svg></div><div><h3>${esc(nxt.title)}</h3><p>${isT?'Hoy':esc(fmtDay(nxt.date))}</p></div><button class="go" data-open="${esc(nxt.id)}" aria-label="Abrir entreno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div><div class="td-big">${nxt.km?`<span class="num">${esc(nf(+nxt.km))}</span><span>km</span>`:nxt.min?`<span class="num">${esc(nxt.min)}</span><span>min</span>`:''}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${tchip(t)}${nxt.zone?`<span class="chip">${esc(nxt.zone)}</span>`:''}${isDone(nxt.id)?'<span class="chip ok">Hecho</span>':''}</div>`;
   }
-  $('strip').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(w,i),ds=sessions().filter(s=>s.date===d&&s.type!=='descanso');const cls=(i===2?' off':'')+(d===today?' now':'')+(ds.length?' has':'')+(ds.length&&ds.every(s=>isDone(s.id))?' done':'');return `<button class="day${cls}" data-day="${d}" aria-label="${esc(fmtDay(d))}${i===2?', descanso':''}">${i===2?'off':DN[i]}<b>${pd(d).getDate()}</b><i></i></button>`}).join('');
+  $('strip').innerHTML=Array.from({length:7},(_,i)=>{const d=addD(w,i),ds=sessions().filter(s=>s.date===d&&s.type!=='descanso');const cls=(i===2?' off':'')+(d===today?' now':'')+(ds.length?' has':'')+(ds.length&&ds.every(s=>isDone(s.id))?' done':'');return `<button class="day${cls}" data-day="${d}" aria-label="${esc(fmtDay(d))}${i===2?', descanso':''}">${i===2?'off':DN[i]}<b>${pd(d).getDate()}</b><span class="dots">${ds.length?ds.slice(0,3).map(x=>`<i style="background:${(TYPES[x.type]||TYPES.rodaje)[1]}"></i>`).join(''):'<i></i>'}</span></button>`}).join('');
 }
 
 function renderSemana(){
@@ -336,7 +338,8 @@ function renderSemana(){
   const ss=inWeek(week),run=ss.filter(s=>s.type!=='descanso'&&s.type!=='opcional');
   const km=run.reduce((a,s)=>a+(+s.km||0),0);
   $('wSum').innerHTML=`<span class="chip">${esc(phaseOf(week))}</span><span class="chip">${run.length} sesiones</span><span class="chip or">${esc(nf(km))} km</span>`;
-  $('wList').innerHTML=ss.length?ss.map(s=>{const t=TYPES[s.type]||TYPES.rodaje;const d=pd(s.date);return `<button class="row" data-open="${esc(s.id)}"><span class="bar" style="background:${t[1]}"></span><span class="d"><b>${d.getDate()}</b><small>${DN[(d.getDay()+6)%7]}</small></span><span class="c"><strong>${esc(s.title)}</strong><span>${esc(t[0])}${s.km?' · '+esc(nf(+s.km))+' km':''}${s.min?' · '+esc(s.min)+' min':''}</span></span>${isDone(s.id)?'<span class="chip ok">Hecho</span>':''}</button>`}).join(''):`<div class="glass empty">${loaded?'No hay entrenos cargados esta semana.':'Cargando…'}</div>`;
+  const wed=addD(week,2),rest={id:'',date:wed,type:'descanso',title:'Descanso'};const lst=ss.some(x=>x.date===wed)?ss:[...ss,rest].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  $('wList').innerHTML=ss.length?lst.map(s=>{const t=TYPES[s.type]||TYPES.rodaje;const d=pd(s.date);return `<button class="row" ${s.id?`data-open="${esc(s.id)}"`:`data-day="${s.date}"`}><span class="bar" style="background:${t[1]}"></span><span class="d"><b>${d.getDate()}</b><small>${DN[(d.getDay()+6)%7]}</small></span><span class="c"><strong>${esc(s.title)}</strong><span>${esc(t[0])}${s.km?' · '+esc(nf(+s.km))+' km':''}${s.min?' · '+esc(s.min)+' min':''}</span></span>${isDone(s.id)?'<span class="chip ok">Hecho</span>':''}</button>`}).join(''):`<div class="glass empty">${loaded?'No hay entrenos cargados esta semana.':'Cargando…'}</div>`;
 }
 
 function renderZonas(){$('zList').innerHTML=ZONES.map(z=>`<div class="zone${z[5]?' hl':''}"><h3>${z[0]} · ${z[1]}</h3><span class="p">${z[2]}</span><span class="s">${z[3]}</span><span></span><span class="m"><i style="width:${z[4]}%"></i></span></div>`).join('')}
@@ -394,7 +397,7 @@ function openSheet(id){
   const s=plan[id];if(!s)return;const t=TYPES[s.type]||TYPES.rodaje,l=logs[id]||{};
   const parts=Array.isArray(s.parts)?s.parts:[];
   let rpe=l.rpe||0,done=!!l.done;
-  $('sheet').innerHTML=`<div class="sh-top"><div><span class="chip or">${esc(t[0])}</span><h2 id="shTitle">${esc(s.title)}</h2><span style="color:var(--soft)">${esc(cap(fmtDay(s.date)))}</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
+  $('sheet').innerHTML=`<div class="sh-top"><div>${tchip(t)}<h2 id="shTitle">${esc(s.title)}</h2><span style="color:var(--soft)">${esc(cap(fmtDay(s.date)))}</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
   <div class="metrics">${s.km?`<div class="metric"><small>Distancia</small><b>${esc(nf(+s.km))} km</b></div>`:''}${s.min?`<div class="metric"><small>Duración</small><b>${esc(s.min)} min</b></div>`:''}${s.zone?`<div class="metric"><small>Zona</small><b>${esc(s.zone)}</b></div>`:''}</div>
   ${parts.length?`<ul class="parts">${parts.map(p=>`<li><b>${esc(p.label)}</b>${fmtPart(p.text)}</li>`).join('')}</ul>`:''}
   ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
