@@ -40,6 +40,7 @@ button{cursor:pointer}
 .ava{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 18px Sora,sans-serif;background:linear-gradient(135deg,var(--or),var(--or2));box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .top h1{margin:0;font:600 20px/1.2 Sora,sans-serif}
 .top p{margin:0;color:var(--soft);font-size:14px}
+.round+.round{margin-left:0}
 .round{margin-left:auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--edge)}
 .round svg{width:20px;height:20px}
 .brand{display:flex;justify-content:center;padding:4px 0 2px}.brand img{height:36px;width:auto}
@@ -50,6 +51,7 @@ button{cursor:pointer}
 <header class="top">
 <div class="ava" aria-hidden="true">MR</div>
 <div><h1>Hola, Miguel</h1><p id="phase">Temporada 2027</p></div>
+<button class="round" id="reload" aria-label="Recargar entrenos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
 <button class="round" id="toRaces" aria-label="Ver carreras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
 </header>
 <p class="status" id="status" hidden></p>
@@ -415,11 +417,15 @@ function openSheet(id){
 function closeSheet(){$('sheetBg').hidden=true}
 $('sheetBg').onclick=e=>{if(e.target===$('sheetBg'))closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openSheet(o.dataset.open);return}const d=e.target.closest('[data-day]');if(d){week=monday(d.dataset.day);go('semana')}});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openSheet(o.dataset.open);return}const d=e.target.closest('[data-day]');if(d)openDay(d.dataset.day)});
+function openDay(day){const ss=sessions().filter(s=>s.date===day&&s.type!=='descanso');if(ss.length===1){openSheet(ss[0].id);return}
+  $('sheet').innerHTML=`<div class="sh-top"><div><h2 id="shTitle">${esc(cap(fmtDay(day)))}</h2><span style="color:var(--soft)">${ss.length?ss.length+' sesiones':'Día de descanso'}</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>${ss.length?`<div style="display:grid;gap:10px;margin-top:16px">${ss.map(s=>{const t=TYPES[s.type]||TYPES.rodaje;return `<button class="row" data-open="${esc(s.id)}"><span class="bar" style="background:${t[1]}"></span><span class="c"><strong>${esc(s.title)}</strong><span>${esc(t[0])}${s.km?' · '+esc(nf(+s.km))+' km':''}${s.min?' · '+esc(s.min)+' min':''}</span></span></button>`}).join('')}</div>`:'<p class="note">Toca descansar y recuperar.</p>'}`;
+  $('sheetBg').hidden=false;$('shX').focus();$('shX').onclick=closeSheet}
 
 function go(v){view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('toRaces').onclick=()=>go('carreras');
+$('reload').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};
 $('prevW').onclick=()=>{week=addD(week,-7);renderSemana()};
 $('nextW').onclick=()=>{week=addD(week,7);renderSemana()};
 
