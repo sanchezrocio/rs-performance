@@ -74,6 +74,20 @@ button{cursor:pointer}
 .bcol.sel .bx{color:var(--ink);font-weight:600}
 .leg{display:flex;gap:14px;justify-content:center;margin-top:10px;font-size:12px;color:var(--soft)}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:9px;height:9px;border-radius:3px}
+.vam{margin:16px 0 6px;padding:16px;border-radius:22px;background:var(--glass);border:1px solid var(--edge)}
+.vam h3{margin:0 0 8px;font:600 15px Sora,sans-serif}
+.vam svg{width:100%;height:auto;display:block;overflow:visible}
+.vam .vl{fill:var(--soft);font-size:10.5px}.vam .vl.hi{fill:#fff;font-weight:700;font-size:12px}.vam .vt{fill:var(--soft);font-size:10px}
+.vcalc{margin-top:14px;border-top:1px solid var(--edge);padding-top:14px}
+.vbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.vbig div{padding:12px;border-radius:16px;background:rgba(0,0,0,.18)}.vbig small{display:block;color:var(--soft);font-size:12px}
+.vbig b{font:700 26px Sora,sans-serif}.vbig b span{font-size:13px;font-weight:500;color:var(--soft)}
+.vscale{margin:22px 4px 4px}.vtrack{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,#4FA3D1,#FFC83D,#FF4D4D)}
+.vgoal{position:absolute;top:-6px;width:2px;height:22px;background:#fff;border-radius:2px}
+.vgoal em{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11px;color:var(--soft)}
+.vme{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:4px solid var(--or);box-shadow:0 0 12px rgba(255,107,26,.6)}
+.vax{position:relative;height:14px;font-size:10.5px;color:var(--soft);margin-top:8px}.vax span{position:absolute;transform:translateX(-50%)}.vu{text-align:right;font-size:10px;color:var(--soft);margin-top:2px}
+.vhint{color:var(--soft);font-size:13px;margin:10px 0 0;line-height:1.45}
 .view[hidden]{display:none}
 .week-card{padding:22px 20px 18px;position:relative;overflow:hidden}
 .wc-head{display:flex;align-items:center;gap:12px}
@@ -431,12 +445,29 @@ function fmtPart(t){
     const gap=it.g&&prev&&it.g!==prev;prev=it.g||prev;
     return `<li class="${gap?'gap':''}"><span class="n">${it.pre?`<i>${esc(it.pre)}</i>`:''}${esc(name)}</span>${dose||note?`<span class="d">${esc(dose)}${note?`<small>${esc(note)}</small>`:''}</span>`:''}</li>`}).join('')+'</ul>';
 }
+
+function vamViz(s){if(!(s.type==='test'&&/vam/i.test(s.title)))return'';
+  const seg=[[15,.3,'#4FA3D1','Calentamiento Z2',"15'"],[1,.5,'#FF9B45','',''],[1,.62,'#FF8A30','',''],[1,.74,'#FF6B1A','Progresivos','3'],[5,1,'#FF4D4D','TEST 5′ a tope',"5'"],[10,.22,'#8FD19E','Vuelta a la calma',"10'"]];
+  const T=seg.reduce((a,x)=>a+x[0],0),W=340,H=150,B=118;let x=0,r='',lb='';
+  seg.forEach(([m,h,c,n,d])=>{const w=m/T*W,y=B-h*96;r+=`<rect x="${(x+1).toFixed(1)}" y="${y.toFixed(1)}" width="${(w-2).toFixed(1)}" height="${(B-y).toFixed(1)}" rx="5" fill="${c}"${h===1?' filter="url(#gl)"':''}/>`;
+    if(d&&n!=='Progresivos')lb+=`<text x="${(x+w/2).toFixed(1)}" y="${(y-8).toFixed(1)}" text-anchor="middle" class="vl${h===1?' hi':''}">${n}</text><text x="${(x+w/2).toFixed(1)}" y="${B+16}" text-anchor="middle" class="vt">${d}</text>`;
+    if(n==='Progresivos')lb+=`<text x="${(x-w).toFixed(1)}" y="${(y-8).toFixed(1)}" text-anchor="middle" class="vl">3 progr.</text>`;x+=w});
+  const sv=(()=>{try{return localStorage.getItem('vam_m')||''}catch(e){return''}})();
+  return `<div class="vam"><h3>Así es el test</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil de intensidad del test: 15 minutos suaves, 3 progresivos, 5 minutos a máxima intensidad y 10 de vuelta a la calma"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><line x1="0" y1="${B}" x2="${W}" y2="${B}" stroke="rgba(255,255,255,.18)"/>${r}${lb}</svg>
+  <div class="vcalc"><label class="fl">Metros recorridos en 5′<input class="in" id="vamM" type="number" min="0" max="2500" inputmode="numeric" placeholder="ej. 1400" value="${esc(sv)}"></label><div class="vres" id="vamR"></div></div></div>`}
+function vamCalc(){const i=$('vamM');if(!i)return;const m=+i.value,o=$('vamR');try{localStorage.setItem('vam_m',i.value)}catch(e){}
+  if(!(m>500&&m<2500)){o.innerHTML='<p class="vhint">Escribe los metros y verás tu VAM y dónde estás respecto al objetivo de 5K.</p>';return}
+  const v=m*12/1000,pace=300000/m,pm=Math.floor(pace/60),ps=Math.round(pace%60),lo=12,hi=20,pc=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
+  o.innerHTML=`<div class="vbig"><div><small>Tu VAM</small><b>${nf(+v.toFixed(1))}<span> km/h</span></b></div><div><small>Ritmo a VAM</small><b>${pm}:${String(ps).padStart(2,'0')}<span> /km</span></b></div></div>
+  <div class="vscale"><div class="vtrack"><i class="vgoal" style="left:${pc(15)}%"><em>5K sub-20 · 15 km/h</em></i><i class="vme" style="left:${pc(v)}%"></i></div><div class="vax">${[12,14,16,18,20].map(k=>`<span style="left:${pc(k)}%">${k}</span>`).join('')}</div><div class="vu">km/h</div></div>
+  <p class="vhint">${v>15?`Tu VAM está ${nf(+(v-15).toFixed(1))} km/h por encima del ritmo que pide un 5K en 20′.`:`Un 5K en 20′ (15 km/h) está ahora por encima de tu VAM: el bloque va a trabajar para subirla.`}</p>`}
 function openSheet(id){
   const s=plan[id];if(!s)return;const t=TYPES[s.type]||TYPES.rodaje,l=logs[id]||{};
   const parts=Array.isArray(s.parts)?s.parts:[];
   let rpe=l.rpe||0,done=!!l.done;
   $('sheet').innerHTML=`<div class="sh-top"><div>${tchip(t)}<h2 id="shTitle">${esc(s.title)}</h2><span style="color:var(--soft)">${esc(cap(fmtDay(s.date)))}</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
   <div class="metrics">${s.km?`<div class="metric"><small>Distancia</small><b>${esc(nf(+s.km))} km</b></div>`:''}${s.min?`<div class="metric"><small>Duración</small><b>${esc(s.min)} min</b></div>`:''}${s.zone?`<div class="metric"><small>Zona</small><b>${esc(s.zone)}</b></div>`:''}</div>
+  ${vamViz(s)}
   ${parts.length?`<ul class="parts">${parts.map(p=>`<li><b>${esc(p.label)}</b>${fmtPart(p.text)}</li>`).join('')}</ul>`:''}
   ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
   ${s.type==='descanso'?'':`<form class="form" id="lf" style="padding:18px 0 0"><h3>¿Cómo ha ido?</h3>
@@ -445,7 +476,7 @@ function openSheet(id){
   <div class="fl">RPE · esfuerzo de 1 a 10<div class="rpe" id="lRpe">${Array.from({length:10},(_,i)=>`<button type="button" data-r="${i+1}" aria-pressed="${rpe===i+1}">${i+1}</button>`).join('')}</div></div>
   <label class="fl">Sensaciones<textarea class="in" id="lFeel" maxlength="500" placeholder="Piernas, sueño, molestias…">${esc(l.feel??'')}</textarea></label>
   <div class="btns"><button class="btn pri" type="submit">Guardar registro</button>${owner?'<button class="btn" type="button" id="shEdit">Editar entreno</button>':''}</div><p class="msg" id="lMsg" role="status"></p></form>`}`;
-  $('sheetBg').hidden=false;$('shX').focus();
+  if($('vamM')){$('vamM').oninput=vamCalc;vamCalc()}$('sheetBg').hidden=false;$('shX').focus();
   $('shX').onclick=closeSheet;
   if(owner&&$('shEdit'))$('shEdit').onclick=()=>{closeSheet();fillCoach(id);go('coach')};
   const lf=$('lf');if(!lf)return;
