@@ -77,7 +77,7 @@ button{cursor:pointer}
 .vam{margin:16px 0 6px;padding:16px;border-radius:22px;background:var(--glass);border:1px solid var(--edge)}
 .vam h3{margin:0 0 8px;font:600 15px Sora,sans-serif}
 .vam svg{width:100%;height:auto;display:block;overflow:visible}
-.vam .vl{fill:var(--soft);font-size:10.5px}.vam .vl.hi{fill:#fff;font-weight:700;font-size:12px}.vam .vt{fill:var(--soft);font-size:10px}
+.vam .vl{fill:var(--soft);font-size:10.5px}.vam .vl.hi{fill:#fff;font-weight:700;font-size:12px}.vam .vt{fill:var(--soft);font-size:10px}.vam .vz{fill:rgba(255,255,255,.35);font-size:9px}
 .vcalc{margin-top:14px;border-top:1px solid var(--edge);padding-top:14px}
 .vbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .vbig div{padding:12px;border-radius:16px;background:rgba(0,0,0,.18)}.vbig small{display:block;color:var(--soft);font-size:12px}
@@ -446,15 +446,30 @@ function fmtPart(t){
     return `<li class="${gap?'gap':''}"><span class="n">${it.pre?`<i>${esc(it.pre)}</i>`:''}${esc(name)}</span>${dose||note?`<span class="d">${esc(dose)}${note?`<small>${esc(note)}</small>`:''}</span>`:''}</li>`}).join('')+'</ul>';
 }
 
-function vamViz(s){if(!(s.type==='test'&&/vam/i.test(s.title)))return'';
-  const seg=[[15,.3,'#4FA3D1','Calentamiento Z2',"15'"],[1,.5,'#FF9B45','',''],[1,.62,'#FF8A30','',''],[1,.74,'#FF6B1A','Progresivos','3'],[5,1,'#FF4D4D','TEST 5′ a tope',"5'"],[10,.22,'#8FD19E','Vuelta a la calma',"10'"]];
-  const T=seg.reduce((a,x)=>a+x[0],0),W=340,H=150,B=118;let x=0,r='',lb='';
-  seg.forEach(([m,h,c,n,d])=>{const w=m/T*W,y=B-h*96;r+=`<rect x="${(x+1).toFixed(1)}" y="${y.toFixed(1)}" width="${(w-2).toFixed(1)}" height="${(B-y).toFixed(1)}" rx="5" fill="${c}"${h===1?' filter="url(#gl)"':''}/>`;
-    if(d&&n!=='Progresivos')lb+=`<text x="${(x+w/2).toFixed(1)}" y="${(y-8).toFixed(1)}" text-anchor="middle" class="vl${h===1?' hi':''}">${n}</text><text x="${(x+w/2).toFixed(1)}" y="${B+16}" text-anchor="middle" class="vt">${d}</text>`;
-    if(n==='Progresivos')lb+=`<text x="${(x-w).toFixed(1)}" y="${(y-8).toFixed(1)}" text-anchor="middle" class="vl">3 progr.</text>`;x+=w});
+const ZH={Z1:.2,Z2:.36,Z3:.55,Z4:.74,Z5:.94},ZC=h=>h>=.9?'#FF4D4D':h>=.7?'#FF8A30':h>=.5?'#FFC83D':h>=.3?'#4FA3D1':'#8FD19E';
+const rectas=(n,gap)=>{const r=[];for(let i=0;i<n;i++){r.push([.6,.88]);if(i<n-1)r.push([.5,gap])}return r};
+const reps=(n,on,hOn,off,hOff)=>{const r=[];for(let i=0;i<n;i++){r.push([on,hOn]);if(off&&i<n-1)r.push([off,hOff])}return r};
+const PROF={
+ '2026-12-08_0':{seg:[[40,ZH.Z2],[1,.36],...rectas(4,.36)],lab:[[0,40,'Rodaje Z2',"40'"],[40,45,'4 rectas','']]},
+ '2026-12-15_0':{seg:[[15,ZH.Z2],[1,.55],[1,.7],[1,.85],[.6,.2],[5,.99],[10,ZH.Z1]],lab:[[0,15,'Calentamiento Z2',"15'"],[15,18,'3 progr.',''],[18.6,23.6,'TEST 5′ a tope',"5'"],[23.6,33.6,'Vuelta a la calma',"10'"]],test:1},
+ '2026-12-17_0':{seg:[[45,ZH.Z2],[1,.2],...rectas(4,.15)],lab:[[0,45,'Rodaje Z2',"45'"],[45,51,'4 rectas','']]},
+ '2026-12-22_0':{seg:[[12,ZH.Z2],[.5,.2],...reps(8,2,.84,1,.24),[.5,.2],[10,ZH.Z1]],lab:[[0,12,'Calentamiento',"12'"],[12.5,35.5,'8 × 2′ fuerte / 1′ suave',"23'"],[36,46,'Calma',"10'"]]},
+ '2026-12-29_0':{seg:[[15,ZH.Z2],[1,.55],[1,.7],[1,.85],[1,.2],...reps(3,10,ZH.Z4,2,.22),[8,ZH.Z1]],lab:[[0,15,'Calentamiento',"15'"],[19,53,'3 × 10′ en Z4',"34'"],[53,61,'Calma',"8'"]]},
+ '2026-12-31_0':{seg:[[30,.3]],lab:[[0,30,'5 km suaves con amigos','≈30′']]},
+ '2027-01-07_0':{seg:[[40,ZH.Z2],[1,.2],...rectas(4,.15)],lab:[[0,40,'Rodaje Z2',"40'"],[40,46,'4 rectas','']]}
+};
+function profOf(s){if(PROF[s.id])return PROF[s.id];if(!['rodaje','tirada','calidad','carrera'].includes(s.type))return null;
+  if(/^z2$/i.test(s.zone||'')&&+s.min)return{seg:[[+s.min,ZH.Z2]],lab:[[0,+s.min,'Continuo en Z2',s.min+"'"]]};return null}
+function vamViz(s){const P=profOf(s);if(!P)return'';
+  const T=P.seg.reduce((a,x)=>a+x[0],0),W=340,H=160,B=124,L=22,PW=W-L;let x=0,r='',lb='';
+  const X=m=>L+m/T*PW,Y=h=>B-h*100;
+  const grid=Object.entries(ZH).map(([z,h])=>`<line x1="${L}" x2="${W}" y1="${Y(h).toFixed(1)}" y2="${Y(h).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/><text x="0" y="${(Y(h)+3.5).toFixed(1)}" class="vz">${z}</text>`).join('');
+  P.seg.forEach(([m,h])=>{const x0=X(x),w=m/T*PW,gap=w>6?1:.4;r+=`<rect x="${(x0+gap/2).toFixed(2)}" y="${Y(h).toFixed(1)}" width="${Math.max(.8,w-gap).toFixed(2)}" height="${(B-Y(h)).toFixed(1)}" rx="${w>8?5:1.5}" fill="${ZC(h)}"${h>=.97?' filter="url(#gl)"':''}/>`;x+=m});
+  P.lab.forEach(([f,t,txt,d])=>{let hm=0,c=0;P.seg.forEach(([m,h])=>{if(c+m>f+.01&&c<t-.01)hm=Math.max(hm,h);c+=m});const cx=(X(f)+X(t))/2,hi=hm>=.97,an=cx>W-45?'end':'middle',tx=an==='end'?W:cx;
+    lb+=`<text x="${tx.toFixed(1)}" y="${(Y(hm)-8).toFixed(1)}" text-anchor="${an}" class="vl${hi?' hi':''}">${esc(txt)}</text>${d?`<text x="${cx.toFixed(1)}" y="${B+16}" text-anchor="middle" class="vt">${esc(d)}</text>`:''}`});
   const sv=(()=>{try{return localStorage.getItem('vam_m')||''}catch(e){return''}})();
-  return `<div class="vam"><h3>Así es el test</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil de intensidad del test: 15 minutos suaves, 3 progresivos, 5 minutos a máxima intensidad y 10 de vuelta a la calma"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><line x1="0" y1="${B}" x2="${W}" y2="${B}" stroke="rgba(255,255,255,.18)"/>${r}${lb}</svg>
-  <div class="vcalc"><label class="fl">Metros recorridos en 5′<input class="in" id="vamM" type="number" min="0" max="2500" inputmode="numeric" placeholder="ej. 1400" value="${esc(sv)}"></label><div class="vres" id="vamR"></div></div></div>`}
+  return `<div class="vam"><h3>${P.test?'Así es el test':'Así es el entreno'}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Perfil de intensidad de la sesión por zonas"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${grid}<line x1="${L}" y1="${B}" x2="${W}" y2="${B}" stroke="rgba(255,255,255,.18)"/>${r}${lb}</svg>
+  ${P.test?`<div class="vcalc"><label class="fl">Metros recorridos en 5′<input class="in" id="vamM" type="number" min="0" max="2500" inputmode="numeric" placeholder="ej. 1400" value="${esc(sv)}"></label><div class="vres" id="vamR"></div></div>`:''}</div>`}
 function vamCalc(){const i=$('vamM');if(!i)return;const m=+i.value,o=$('vamR');try{localStorage.setItem('vam_m',i.value)}catch(e){}
   if(!(m>500&&m<2500)){o.innerHTML='<p class="vhint">Escribe los metros y verás tu VAM y dónde estás respecto al objetivo de 5K.</p>';return}
   const v=m*12/1000,pace=300000/m,pm=Math.floor(pace/60),ps=Math.round(pace%60),lo=12,hi=20,pc=x=>Math.max(0,Math.min(100,(x-lo)/(hi-lo)*100));
@@ -467,7 +482,7 @@ function openSheet(id){
   let rpe=l.rpe||0,done=!!l.done;
   $('sheet').innerHTML=`<div class="sh-top"><div>${tchip(t)}<h2 id="shTitle">${esc(s.title)}</h2><span style="color:var(--soft)">${esc(cap(fmtDay(s.date)))}</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
   <div class="metrics">${s.km?`<div class="metric"><small>Distancia</small><b>${esc(nf(+s.km))} km</b></div>`:''}${s.min?`<div class="metric"><small>Duración</small><b>${esc(s.min)} min</b></div>`:''}${s.zone?`<div class="metric"><small>Zona</small><b>${esc(s.zone)}</b></div>`:''}</div>
-  ${vamViz(s)}
+  ${vamViz({...s,id})}
   ${parts.length?`<ul class="parts">${parts.map(p=>`<li><b>${esc(p.label)}</b>${fmtPart(p.text)}</li>`).join('')}</ul>`:''}
   ${s.note?`<p class="note">${esc(s.note)}</p>`:''}
   ${s.type==='descanso'?'':`<form class="form" id="lf" style="padding:18px 0 0"><h3>¿Cómo ha ido?</h3>
