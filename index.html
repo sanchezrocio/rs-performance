@@ -513,7 +513,13 @@ function openDay(day){const ss=sessions().filter(s=>s.date===day&&s.type!=='desc
 function go(v){view=v;render();window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 $('toRaces').onclick=()=>go('carreras');
-$('reload').onclick=()=>{location.replace(location.pathname+'?v='+Date.now())};
+$('reload').onclick=()=>checkUpdate(true);
+const APP_VER='202612171211';
+async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
+  try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
+    if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
+checkUpdate(false);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)});
+
 $('prevW').onclick=()=>{week=addD(week,-7);renderSemana()};
 $('nextW').onclick=()=>{week=addD(week,7);renderSemana()};
 
