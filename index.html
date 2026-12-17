@@ -406,7 +406,7 @@ function renderSemana(){
   $('wList').innerHTML=ss.length?lst.map(s=>{const t=TYPES[s.type]||TYPES.rodaje;const d=pd(s.date);return `<button class="row" ${s.id?`data-open="${esc(s.id)}"`:`data-day="${s.date}"`}><span class="bar" style="background:${t[1]}"></span><span class="d"><b>${d.getDate()}</b><small>${DN[(d.getDay()+6)%7]}</small></span><span class="c"><strong>${esc(s.title)}</strong><span>${esc(t[0])}${s.km?' · '+esc(nf(+s.km))+' km':''}${s.min?' · '+esc(s.min)+' min':''}</span></span>${isDone(s.id)?'<span class="chip ok">Hecho</span>':''}</button>`}).join(''):`<div class="glass empty">${loaded?'No hay entrenos cargados esta semana.':'Cargando…'}</div>`;
 }
 
-function renderZonas(){buildZones();const v=vamK(),[y,mo,da]=VAM_TEST.date.split('-');$('vlast').innerHTML=`<div><small>Último test</small><b>${da}/${mo}/${y.slice(2)}</b></div><div><small>Distancia</small><b>${VAM_TEST.m.toLocaleString('es-ES')} m</b></div><div><small>Velocidad</small><b>${nf(+v.toFixed(1))} km/h</b></div><div><small>Ritmo medio</small><b>${paceS(v)}/km</b></div>`;$('zList').innerHTML=ZONES.map(z=>`<div class="zone${z[5]?' hl':''}"><h3>${z[0]} · ${z[1]}</h3><span class="p">${z[2]}</span><span class="s">${z[3]}</span><span></span><span class="m"><i style="width:${z[4]}%"></i></span></div>`).join('')}
+function renderZonas(){buildZones();const v=vamK(),[y,mo,da]=VAM_TEST.date.split('-');$('vlast').innerHTML=`<div><small>Último test</small><b>${da}/${mo}/${y.slice(2)}</b></div><div><small>Distancia</small><b>${String(VAM_TEST.m).replace(/\B(?=(\d{3})+(?!\d))/g,'.')} m</b></div><div><small>Velocidad</small><b>${nf(+v.toFixed(1))} km/h</b></div><div><small>Ritmo medio</small><b>${paceS(v)}/km</b></div>`;$('zList').innerHTML=ZONES.map(z=>`<div class="zone${z[5]?' hl':''}"><h3>${z[0]} · ${z[1]}</h3><span class="p">${z[2]}</span><span class="s">${z[3]}</span><span></span><span class="m"><i style="width:${z[4]}%"></i></span></div>`).join('')}
 function renderCarreras(){$('rList').innerHTML=RACES.map((r,i)=>{const n=days(today,r[0]),prev=i?RACES[i-1][0]:START,tot=Math.max(1,days(prev,r[0])),p=Math.max(0,Math.min(100,100-n/tot*100));return `<div class="race${n<0?' past':''}"><div class="cd" style="--p:${r[3]?0:p}%"><div>${r[3]?'<b>jun</b><small>por cerrar</small>':n<0?'<b>✓</b>':`<b>${n}</b><small>días</small>`}</div></div><div><h3>${r[1]}</h3><p>${r[3]?'':fmtDay(r[0])+' · '}${r[2]}</p></div></div>`}).join('')}
 
 function renderCoach(){if($("tDate")&&!$("tDate").value){$("tDate").value=VAM_TEST.date;$("tM").value=VAM_TEST.m}
@@ -527,7 +527,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 $('toRaces').onclick=()=>go('carreras');
 $('reload').onclick=()=>checkUpdate(true);
 $('raceTile').onclick=()=>go('carreras');$('raceTile').onkeydown=e=>{if(e.key==='Enter')go('carreras')};
-const APP_VER='202612171300';
+const APP_VER='202612171305';
 async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
     if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
