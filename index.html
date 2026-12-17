@@ -112,6 +112,10 @@ button{cursor:pointer}
 .rc .rn{flex:none;text-align:center;min-width:44px;line-height:1}.rc .rn b{display:block;font:700 22px Sora,sans-serif}.rc .rn small{font-size:11px;color:var(--soft)}
 .rc.next{border-color:var(--c);box-shadow:0 10px 26px color-mix(in srgb,var(--c) 28%,transparent)}
 .rc.past{opacity:.5}
+.sph{display:flex;align-items:center;gap:12px}.sph>div:first-child{flex:1;min-width:0}.sph small{display:block;color:var(--soft);font-size:12px}
+.sph b{display:flex;align-items:center;gap:8px;font:600 17px Sora,sans-serif;margin-top:2px}.sph b i{width:12px;height:12px;border-radius:4px;flex:none}.sph span{display:block;color:var(--soft);font-size:12.5px;margin-top:3px}
+.sdl{text-align:center;line-height:1;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.08)}.sdl b{display:block;font:800 26px Sora,sans-serif}.sdl small{font-size:11px;color:var(--soft)}
+.spb{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin:12px 0 18px;overflow:hidden}.spb i{display:block;height:100%;border-radius:4px}
 .view[hidden]{display:none}
 .week-card{padding:22px 20px 18px;position:relative;overflow:hidden}
 .wc-head{display:flex;align-items:center;gap:12px}
@@ -437,7 +441,10 @@ function renderCarreras(){
   const ph=PHASES.map(([a,b,n],i)=>`<span class="ph p${i}" style="left:${X(a)}%;width:${X(addD(b,1))-X(a)}%" title="${esc(n)}"></span>`).join('');
   const pins=RACES.map(r=>{const m=RMETA[r[0]]||['#fff'];return `<i class="pin${days(today,r[0])<0?' done':''}" style="left:${X(r[0])}%;--c:${m[0]}"></i>`}).join('');
   const months=['2027-01-01','2027-02-01','2027-03-01','2027-04-01','2027-05-01','2027-06-01'].map(d=>`<span style="left:${X(d)}%">${MES[+d.slice(5,7)-1]}</span>`).join('');
-  $('season').innerHTML=`<div class="strack">${ph}${pins}<b class="now" style="left:${X(today)}%"><em>hoy</em></b></div><div class="smon">${months}</div>
+  const cp=PHASES.findIndex(([a,b])=>today>=a&&today<=b),nx=PHASES.find(([a])=>a>today);
+  let phh='';if(cp>=0){const[a,b,n]=PHASES[cp],left=days(today,b),tot=days(a,b)+1,pc=Math.round((days(a,today)+1)/tot*100);phh=`<div class="sph"><div><small>Fase actual</small><b><i class="p${cp}"></i>${esc(n)}</b><span>Termina el ${esc(fmtShort(b))}${nx?' · después: '+esc(nx[2]):''}</span></div><div class="sdl"><b>${left}</b><small>${left===1?'día':'días'}</small></div></div><div class="spb"><i class="p${cp}" style="width:${pc}%"></i></div>`}
+  else if(nx)phh=`<div class="sph"><div><small>Próxima fase</small><b>${esc(nx[2])}</b></div><div class="sdl"><b>${days(today,nx[0])}</b><small>días</small></div></div>`;
+  $('season').innerHTML=phh+`<div class="strack">${ph}${pins}<b class="now" style="left:${X(today)}%"><em>hoy</em></b></div><div class="smon">${months}</div>
    <div class="sleg">${PHASES.slice(0,5).map(([a,b,n],i)=>`<span><i class="p${i}"></i>${esc(n.replace(' · parón',''))}</span>`).join('')}</div>`;
   let first=true;
   $('rList').innerHTML=RACES.map(r=>{const n=days(today,r[0]),m=RMETA[r[0]]||['#FF6B1A','',''],past=n<0,d=pd(r[0]),nx=!past&&first;if(nx)first=false;
@@ -563,7 +570,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 $('toRaces').onclick=()=>go('carreras');
 $('reload').onclick=()=>checkUpdate(true);
 $('raceTile').onclick=()=>go('carreras');$('raceTile').onkeydown=e=>{if(e.key==='Enter')go('carreras')};
-const APP_VER='202612171340';
+const APP_VER='202612171345';
 async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
     if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
