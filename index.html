@@ -91,6 +91,27 @@ button{cursor:pointer}
 .vlast{display:flex;margin:4px 0 16px;border-radius:18px;background:linear-gradient(135deg,#FF8A30,#FF6B1A);box-shadow:0 8px 22px rgba(255,107,26,.3);color:#fff;overflow:hidden}.vlast div{flex:1;min-width:0;padding:11px 4px;text-align:center}.vlast div+div{border-left:1px solid rgba(255,255,255,.35)}.vlast small{display:block;font-size:10px;font-weight:600;opacity:.9;white-space:nowrap;text-transform:uppercase;letter-spacing:.02em}.vlast b{display:block;margin-top:3px;font-size:clamp(12px,3.6vw,16px);white-space:nowrap}
 .logro{margin-top:14px;padding:14px 16px;border-radius:18px;background:rgba(143,209,158,.14);border:1px solid rgba(143,209,158,.4)}.logro h3{margin:0 0 4px;font:600 14px Sora,sans-serif;color:#8FD19E}.logro p{margin:0;font-size:15px}.logro .feel{margin-top:6px;color:var(--soft)}
 .metric.mt{background:linear-gradient(135deg,#FF5A5A,#C92F3F);border-color:transparent;color:#fff}.metric.mt small{color:rgba(255,255,255,.85)}
+.season{padding:18px 16px 14px;border-radius:24px;background:var(--glass);border:1px solid var(--edge);margin-bottom:16px}
+.strack{position:relative;height:14px;border-radius:8px;background:rgba(255,255,255,.08);margin:26px 0 6px}
+.strack .ph{position:absolute;top:0;bottom:0}.strack .ph:first-child{border-radius:8px 0 0 8px}
+.p0{background:#4FA3D1}.p1{background:#8E8E93}.p2{background:#FF4D4D}.p3{background:#FF8A30}.p4{background:#4FD1C5}
+.strack .ph.p4{border-radius:0 8px 8px 0}
+.pin{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--c);border:3px solid #0D1A24;box-shadow:0 0 0 2px var(--c)}
+.pin.done{opacity:.5}
+.now{position:absolute;top:-8px;bottom:-8px;width:2px;background:#fff;border-radius:2px}
+.now em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 11px 'Plus Jakarta Sans',sans-serif;font-style:normal;color:#fff;background:var(--or);padding:2px 7px;border-radius:8px;margin-bottom:2px}
+.smon{position:relative;height:16px;font-size:11px;color:var(--soft)}.smon span{position:absolute;transform:translateX(-50%)}
+.sleg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11.5px;color:var(--soft)}.sleg span{display:flex;align-items:center;gap:5px}.sleg i{width:10px;height:10px;border-radius:3px}
+.rc{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;background:var(--glass);border:1px solid var(--edge);margin-bottom:10px;position:relative;overflow:hidden}
+.rc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.rc .rd{width:58px;height:64px;flex:none;border-radius:16px;background:var(--c);color:#0D1A24;display:grid;place-content:center;text-align:center;line-height:1}
+.rc .rd b{font:800 24px Sora,sans-serif}.rc .rd small{font-weight:700;font-size:12px;text-transform:uppercase;margin-top:3px;display:block}
+.rc .rb{flex:1;min-width:0}.rc h3{margin:0;font:600 16px Sora,sans-serif}.rc p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.rc .rt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rc .rt span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08)}
+.rc .rt .g{background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff}
+.rc .rn{flex:none;text-align:center;min-width:44px;line-height:1}.rc .rn b{display:block;font:700 22px Sora,sans-serif}.rc .rn small{font-size:11px;color:var(--soft)}
+.rc.next{border-color:var(--c);box-shadow:0 10px 26px color-mix(in srgb,var(--c) 28%,transparent)}
+.rc.past{opacity:.5}
 .view[hidden]{display:none}
 .week-card{padding:22px 20px 18px;position:relative;overflow:hidden}
 .wc-head{display:flex;align-items:center;gap:12px}
@@ -224,7 +245,8 @@ p.sub{color:var(--soft);margin:-8px 0 16px;font-size:14px}
 .race.past{opacity:.55}
 </style>
 <section class="view" id="v-carreras" hidden>
-<h2 class="sec">Carreras 2027</h2>
+<h2 class="sec">Temporada 2027</h2>
+<div class="season" id="season"></div>
 <div id="rList"></div>
 </section>
 
@@ -408,7 +430,20 @@ function renderSemana(){
 }
 
 function renderZonas(){buildZones();const v=vamK(),[y,mo,da]=VAM_TEST.date.split('-');$('vlast').innerHTML=`<div><small>Último test</small><b>${da}/${mo}/${y.slice(2)}</b></div><div><small>Distancia</small><b>${String(VAM_TEST.m).replace(/\B(?=(\d{3})+(?!\d))/g,'.')} m</b></div><div><small>Velocidad</small><b>${nf(+v.toFixed(1))} km/h</b></div><div><small>Ritmo medio</small><b>${paceS(v)}/km</b></div>`;$('zList').innerHTML=ZONES.map(z=>`<div class="zone${z[5]?' hl':''}"><h3>${z[0]} · ${z[1]}</h3><span class="p">${z[2]}</span><span class="s">${z[3]}</span><span></span><span class="m"><i style="width:${z[4]}%"></i></span></div>`).join('')}
-function renderCarreras(){$('rList').innerHTML=RACES.map((r,i)=>{const n=days(today,r[0]),prev=i?RACES[i-1][0]:START,tot=Math.max(1,days(prev,r[0])),p=Math.max(0,Math.min(100,100-n/tot*100));return `<div class="race${n<0?' past':''}"><div class="cd" style="--p:${r[3]?0:p}%"><div>${r[3]?'<b>jun</b><small>por cerrar</small>':n<0?'<b>✓</b>':`<b>${n}</b><small>días</small>`}</div></div><div><h3>${r[1]}</h3><p>${r[3]?'':fmtDay(r[0])+' · '}${r[2]}</p></div></div>`}).join('')}
+const RMETA={'2026-12-31':['#8FD19E','5 km','Suave'],'2027-03-06':['#FFC83D','5 km','Control'],'2027-04-11':['#FF4D4D','21,1 km','< 1:45'],'2027-05-08':['#FF8A30','Trifecta','Mejorar tiempos'],'2027-06-15':['#4FA3D1','Sprint','Debut']};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function renderCarreras(){
+  const S=START,E='2027-06-30',T=days(S,E),X=d=>Math.max(0,Math.min(100,days(S,d)/T*100));
+  const ph=PHASES.map(([a,b,n],i)=>`<span class="ph p${i}" style="left:${X(a)}%;width:${X(addD(b,1))-X(a)}%" title="${esc(n)}"></span>`).join('');
+  const pins=RACES.map(r=>{const m=RMETA[r[0]]||['#fff'];return `<i class="pin${days(today,r[0])<0?' done':''}" style="left:${X(r[0])}%;--c:${m[0]}"></i>`}).join('');
+  const months=['2027-01-01','2027-02-01','2027-03-01','2027-04-01','2027-05-01','2027-06-01'].map(d=>`<span style="left:${X(d)}%">${MES[+d.slice(5,7)-1]}</span>`).join('');
+  $('season').innerHTML=`<div class="strack">${ph}${pins}<b class="now" style="left:${X(today)}%"><em>hoy</em></b></div><div class="smon">${months}</div>
+   <div class="sleg">${PHASES.slice(0,5).map(([a,b,n],i)=>`<span><i class="p${i}"></i>${esc(n.replace(' · parón',''))}</span>`).join('')}</div>`;
+  let first=true;
+  $('rList').innerHTML=RACES.map(r=>{const n=days(today,r[0]),m=RMETA[r[0]]||['#FF6B1A','',''],past=n<0,d=pd(r[0]),nx=!past&&first;if(nx)first=false;
+    return `<div class="rc${past?' past':''}${nx?' next':''}" style="--c:${m[0]}"><div class="rd"><b>${r[3]?'?':d.getDate()}</b><small>${MES[d.getMonth()]}</small></div>
+    <div class="rb"><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p><div class="rt">${m[1]?`<span>${esc(m[1])}</span>`:''}${m[2]?`<span class="g">🎯 ${esc(m[2])}</span>`:''}</div></div>
+    <div class="rn">${past?'<b>✓</b>':r[3]?'<small>por<br>cerrar</small>':`<b>${n}</b><small>días</small>`}</div></div>`}).join('')}
 
 function renderCoach(){if($("tDate")&&!$("tDate").value){$("tDate").value=VAM_TEST.date;$("tM").value=VAM_TEST.m}
   $('logList').innerHTML=Object.entries(logs).filter(([id])=>plan[id]).sort((a,b)=>(plan[b[0]].date||'').localeCompare(plan[a[0]].date||'')).slice(0,30).map(([id,l])=>`<div class="log"><strong>${esc(fmtShort(plan[id].date))} · ${esc(plan[id].title)}</strong><span>${l.done?'Hecho':'Pendiente'}${l.km?' · '+esc(nf(+l.km))+' km':''}${l.min?' · '+esc(l.min)+' min':''}${l.rpe?' · RPE '+esc(l.rpe):''}</span>${l.feel?`<p style="margin:6px 0 0">${esc(l.feel)}</p>`:''}</div>`).join('')||'<div class="glass empty">Todavía no hay registros.</div>';
@@ -528,7 +563,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 $('toRaces').onclick=()=>go('carreras');
 $('reload').onclick=()=>checkUpdate(true);
 $('raceTile').onclick=()=>go('carreras');$('raceTile').onkeydown=e=>{if(e.key==='Enter')go('carreras')};
-const APP_VER='202612171334';
+const APP_VER='202612171340';
 async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
     if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
