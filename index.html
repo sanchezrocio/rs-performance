@@ -103,6 +103,7 @@ button{cursor:pointer}
 .gauge .lab{color:var(--soft);font-size:14px}
 .tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:4px}
 .tile{padding:16px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid var(--edge)}
+.tile.kg{background:linear-gradient(135deg,#7CCB8E,#3E9A5A);border-color:transparent;color:#fff}.tile.ky{background:linear-gradient(135deg,#FFD45A,#E8A91C);border-color:transparent;color:#1B1B1B}.tile.ko{background:linear-gradient(135deg,#E0661A,#A8400B);border-color:transparent;color:#fff}.tile.kg .ico,.tile.ko .ico{background:rgba(255,255,255,.22);color:#fff}.tile.ky .ico{background:rgba(0,0,0,.12);color:#1B1B1B}.tile.kg .v small,.tile.ko .v small{color:rgba(255,255,255,.88)}.tile.ky .v small{color:rgba(0,0,0,.7)}
 .tile.rt{background:linear-gradient(135deg,#FF5A5A,#C92F3F);border-color:transparent;box-shadow:0 8px 22px rgba(255,77,77,.3);color:#fff;cursor:pointer}.tile.rt .ico{background:rgba(255,255,255,.22);color:#fff}.tile.rt .v small{color:rgba(255,255,255,.85)}
 .tile .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;line-height:1.2}
 .tile .t .ico{width:38px;height:38px}
@@ -355,7 +356,9 @@ function renderHoy(){
   $('wkLabel').textContent=today<START?'Primera semana · 7–13 dic':'Semana del '+fmtShort(w)+' al '+fmtShort(addD(w,6));
   gauge(ss.length?(ss.length-left)/ss.length:0);
   const kmPlan=ss.reduce((a,s)=>a+(+s.km||0),0),kmDone=ss.reduce((a,s)=>a+(isDone(s.id)?(+logs[s.id].km||+s.km||0):0),0);
-  $('kmV').innerHTML=`${esc(nf(kmPlan))} <small>km esta semana</small>`;
+  const kmPrev=inWeek(addD(w,-7)).reduce((a,s)=>a+(+s.km||0),0),dk=kmPlan-kmPrev,kt=$('kmV').parentNode;
+  kt.classList.remove('kg','ky','ko');if(kmPrev>0)kt.classList.add(dk<=0?'kg':dk<=2?'ky':'ko');
+  $('kmV').innerHTML=`${esc(nf(kmPlan))} <small>km esta semana${kmPrev>0?` · ${dk>0?'+':dk<0?'−':''}${esc(nf(Math.abs(dk)))} vs anterior`:''}</small>`;
   const nr=nextRace();
   $('raceV').innerHTML=nr?(nr[3]?`<small>Triatlón · junio</small>`:`${days(today,nr[0])} <small>días · ${esc(nr[1].replace('Trifecta ',''))}</small>`):'–';
   const all=sessions(),tdy=all.filter(s=>s.date===today&&s.type!=='descanso'),nxt=tdy[0]||all.find(s=>s.date>today&&s.type!=='descanso'&&s.type!=='opcional');
@@ -517,7 +520,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 $('toRaces').onclick=()=>go('carreras');
 $('reload').onclick=()=>checkUpdate(true);
 $('raceTile').onclick=()=>go('carreras');$('raceTile').onkeydown=e=>{if(e.key==='Enter')go('carreras')};
-const APP_VER='202612171222';
+const APP_VER='202612171225';
 async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
     if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
