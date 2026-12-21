@@ -355,6 +355,7 @@ let ZONES=[];function buildZones(){const v=vamK();ZONES=ZDEF.map(z=>[z[0],z[1],z
 buildZones();
 const RACES=[['2026-12-31','San Silvestre 5K','Suave, con amigos'],['2027-03-06','5K de control','Test para fijar el reto del sub-20'],['2027-04-11','Media Vig-Bay','Vigo → Baiona · bajar de 1:45'],['2027-05-08','Trifecta Spartan','8–9 may · San Agustín del Guadalix'],['2027-06-15','Triatlón sprint','Junio · fecha por cerrar',1]];
 const PHASES=[['2026-12-07','2026-12-23','Fase 0 · Base'],['2026-12-24','2027-01-10','Navidad · parón'],['2027-01-11','2027-04-11','Bloque 1 · Media'],['2027-04-12','2027-05-09','Bloque 2 · Spartan'],['2027-05-10','2027-06-30','Bloque 3 · Triatlón']];
+const ATH='miguel',IDP='',ANAME='Miguel';
 const START='2026-12-07';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -571,7 +572,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 $('toRaces').onclick=()=>go('carreras');
 $('reload').onclick=()=>checkUpdate(true);
 $('raceTile').onclick=()=>go('carreras');$('raceTile').onkeydown=e=>{if(e.key==='Enter')go('carreras')};
-const APP_VER='202612202116';
+const APP_VER='202612211620';
 async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
     if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
@@ -584,10 +585,10 @@ $('cType').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${
 $('cZone').innerHTML='<option value="">—</option>'+ZONES.map(z=>`<option value="${z[0]}">${z[0]} · ${z[1]}</option>`).join('')+'<option value="Mixta">Mixta</option>';
 function fillCoach(id){const s=id&&plan[id];editId=s?id:null;$('cTitle').textContent=s?'Editar entreno':'Nuevo entreno';$('cDate').value=s?s.date:today;$('cType').value=s?s.type:'rodaje';$('cName').value=s?s.title:'';$('cKm').value=s?.km??'';$('cMin').value=s?.min??'';$('cZone').value=s?.zone||'';$('cParts').value=s&&Array.isArray(s.parts)?s.parts.map(p=>p.label+': '+p.text).join('\n'):'';$('cNote').value=s?.note||'';$('cDel').hidden=!s;$('cMsg').textContent=''}
 $('cNew').onclick=()=>fillCoach(null);
-$('cForm').onsubmit=async e=>{e.preventDefault();if(!db)return;const date=$('cDate').value;let id=editId;if(!id||plan[id]?.date!==date){let n=0;while(plan[date+'_'+n]&&date+'_'+n!==editId)n++;id=date+'_'+n}
+$('cForm').onsubmit=async e=>{e.preventDefault();if(!db)return;const date=$('cDate').value;let id=editId;if(!id||plan[id]?.date!==date){let n=0;while(plan[IDP+date+'_'+n]&&IDP+date+'_'+n!==editId)n++;id=IDP+date+'_'+n}
   const parts=$('cParts').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(':');return i>0?{label:x.slice(0,i).trim(),text:x.slice(i+1).trim()}:{label:'Parte',text:x}});
   const data={date,type:$('cType').value,title:$('cName').value.trim(),km:$('cKm').value?+$('cKm').value:null,min:$('cMin').value?+$('cMin').value:null,zone:$('cZone').value,parts,note:$('cNote').value.trim()};
-  $('cMsg').textContent='Guardando…';try{if(editId&&editId!==id)await db.doc('plan/'+editId).delete();await db.doc('plan/'+id).set(data);editId=id;$('cDel').hidden=false;$('cTitle').textContent='Editar entreno';$('cMsg').textContent='Guardado. Miguel ya lo ve en su app.'}catch(err){$('cMsg').textContent='No se ha podido guardar.'}};
+  $('cMsg').textContent='Guardando…';try{if(editId&&editId!==id)await db.doc('plan/'+editId).delete();await db.doc('plan/'+id).set(data);editId=id;$('cDel').hidden=false;$('cTitle').textContent='Editar entreno';$('cMsg').textContent='Guardado. '+ANAME+' ya lo ve en su app.'}catch(err){$('cMsg').textContent='No se ha podido guardar.'}};
 $('cDel').onclick=async()=>{if(!db||!editId)return;if($('cDel').dataset.c!=='1'){$('cDel').dataset.c='1';$('cDel').textContent='¿Seguro? Pulsa otra vez';return}$('cDel').dataset.c='';$('cDel').textContent='Borrar';try{await db.doc('plan/'+editId).delete();fillCoach(null);$('cMsg').textContent='Entreno borrado.'}catch{$('cMsg').textContent='No se ha podido borrar.'}};
 
 renderZonas();renderCarreras();fillCoach(null);render();
@@ -601,19 +602,19 @@ function setAuth(j){auth={access_token:j.access_token,refresh_token:j.refresh_to
 async function api(path,opt={}){const t=await tok();const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{apikey:SBK,Authorization:'Bearer '+(t||SBK),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal',...(opt.headers||{})}});if(!r.ok)throw new Error(await r.text());return r.status===204||r.headers.get('content-length')==='0'?null:r.json().catch(()=>null)}
 const SCOLS=['date','type','title','km','min','zone','parts','note'];
 db={doc(path){const[col,id]=path.split('/');return{
-  async set(d){if(col==='plan'){const row={id};SCOLS.forEach(k=>row[k]=d[k]===''?null:d[k]??null);await api('sessions',{method:'POST',body:JSON.stringify(row)})}
+  async set(d){if(col==='plan'){const row={id,athlete:ATH};SCOLS.forEach(k=>row[k]=d[k]===''?null:d[k]??null);await api('sessions',{method:'POST',body:JSON.stringify(row)})}
     else if(col==='logs'){await api('logs',{method:'POST',body:JSON.stringify({session_id:id,done:!!d.done,km:d.km,min:d.min,rpe:d.rpe,feel:d.feel||null,updated_at:new Date().toISOString()})})}
     else if(col==='settings'){await api('settings',{method:'POST',body:JSON.stringify({key:id,value:d,updated_at:new Date().toISOString()})})}
     await loadData()},
   async delete(){if(col==='plan')await api('sessions?id=eq.'+encodeURIComponent(id),{method:'DELETE'});await loadData()}}}};
-async function loadData(){try{const[ss,lg,st]=await Promise.all([api('sessions?select=*&order=date'),api('logs?select=*'),api('settings?select=*')]);
+async function loadData(){try{const[ss,lg,st]=await Promise.all([api('sessions?select=*&athlete=eq.'+ATH+'&order=date'),api('logs?select=*'),api('settings?select=*')]);
   if(Array.isArray(ss)&&ss.length){plan={};ss.forEach(r=>{plan[r.id]={id:r.id,date:r.date,type:r.type,title:r.title,km:r.km==null?null:+r.km,min:r.min,zone:r.zone,parts:r.parts||[],note:r.note}})}
-  logs={};(lg||[]).forEach(r=>logs[r.session_id]={done:r.done,km:r.km==null?null:+r.km,min:r.min,rpe:r.rpe,feel:r.feel});
-  const lt=(st||[]).find(r=>r.key==='last_test');if(lt&&lt.value?.m)VAM_TEST=lt.value;
+  logs={};(lg||[]).filter(r=>!IDP||r.session_id.startsWith(IDP)).forEach(r=>logs[r.session_id]={done:r.done,km:r.km==null?null:+r.km,min:r.min,rpe:r.rpe,feel:r.feel});
+  const lt=(st||[]).find(r=>r.key===(IDP?ATH+':':'')+'last_test');if(lt&&lt.value?.m)VAM_TEST=lt.value;
   renderZonas();render();if(!$('sheetBg').hidden&&openId&&plan[openId])openSheet(openId)}catch(e){console.warn('sin conexión, uso copia local',e)}}
 let openId=null;const _os=openSheet;openSheet=function(id){openId=id;_os(id)};
 async function checkCoach(){owner=false;canLog=false;if(auth){try{const r=await api('rpc/claim_coach',{method:'POST',body:'{}',headers:{Prefer:''}});owner=r===true}catch(e){}}canLog=owner;document.querySelector('.nav [data-v="coach"]').hidden=!owner;if(!owner&&view==='coach')view='hoy';render()}
-function openLogin(msg){$('sheet').innerHTML=`<div class="sh-top"><div><span class="chip or">Entrenadora</span><h2 id="shTitle">Acceso de entrenadora</h2><span style="color:var(--soft)">Solo para editar los entrenos de Miguel</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
+function openLogin(msg){$('sheet').innerHTML=`<div class="sh-top"><div><span class="chip or">Entrenadora</span><h2 id="shTitle">Acceso de entrenadora</h2><span style="color:var(--soft)">Solo para editar los entrenos de ${ANAME}</span></div><button class="x" id="shX" aria-label="Cerrar">✕</button></div>
   <form class="form" id="loginF" style="padding:16px 0 0"><label class="fl">Email<input class="in" id="lgE" type="email" autocomplete="username" required></label><label class="fl">Contraseña<input class="in" id="lgP" type="password" autocomplete="current-password" minlength="6" required></label>
   <div class="btns"><button class="btn pri" type="submit">Entrar</button><button class="btn" type="button" id="lgNew">Crear cuenta</button></div><p class="msg" id="lgMsg" role="status">${esc(msg||'')}</p></form>`;
   $('sheetBg').hidden=false;$('shX').onclick=closeSheet;
@@ -624,7 +625,7 @@ function openLogin(msg){$('sheet').innerHTML=`<div class="sh-top"><div><span cla
     setAuth(j);await checkCoach();if(owner){closeSheet();go('coach')}else $('lgMsg').textContent='Has entrado, pero esta cuenta no es la de la entrenadora.'};
   $('loginF').onsubmit=e=>{e.preventDefault();go2('login')};$('lgNew').onclick=()=>go2('signup')}
 $('cOut').onclick=()=>{auth=null;ls.set('rs_auth',null);checkCoach()};
-$('tForm').onsubmit=async e=>{e.preventDefault();const m=+$('tM').value,dt=$('tDate').value;if(!(m>500&&m<2500)||!dt)return;$('tMsg').textContent='Guardando…';try{await db.doc('settings/last_test').set({date:dt,m});$('tMsg').textContent='Guardado. Las zonas de Miguel ya están actualizadas.'}catch(err){$('tMsg').textContent='No se ha podido guardar.'}};
+$('tForm').onsubmit=async e=>{e.preventDefault();const m=+$('tM').value,dt=$('tDate').value;if(!(m>500&&m<2500)||!dt)return;$('tMsg').textContent='Guardando…';try{await db.doc('settings/'+(IDP?ATH+':':'')+'last_test').set({date:dt,m});$('tMsg').textContent='Guardado. Las zonas ya están actualizadas.'}catch(err){$('tMsg').textContent='No se ha podido guardar.'}};
 plan=STATIC_DATA;loaded=true;owner=false;canLog=false;renderZonas();render();
 if(/[?&]coach\b/.test(location.search)&&!auth)openLogin();
 loadData().then(checkCoach);
