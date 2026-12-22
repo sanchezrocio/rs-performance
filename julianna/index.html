@@ -191,7 +191,31 @@ html[data-theme=light] .cal,html[data-theme=light] .zl{background:#FFFFFFCC;box-
 .sgb{flex:1;min-width:0}.sgb .sx{padding:9px 12px}
 .srest{margin:0;padding:9px 14px;font-size:12.5px;color:var(--soft);border-top:1px solid var(--edge)}
 html[data-theme=light] .sb{background:#fff}
+.shero{display:flex;align-items:center;gap:16px;padding:20px;border-radius:26px;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#0D1A24));box-shadow:0 12px 30px color-mix(in srgb,var(--c) 35%,transparent)}
+.shl{flex:1;min-width:0}.shl small{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.05em}.shl h3{margin:4px 0 2px;font:700 22px/1.15 Sora,sans-serif}.shl p{margin:0;font-size:14px;opacity:.9}
+.sgoal{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12.5px;font-weight:700}
+.sring{--p:0;width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+.sring>div{width:78px;height:78px;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1;background:color-mix(in srgb,var(--c) 70%,#0D1A24)}.sring b{font:800 28px Sora,sans-serif}.sring small{font-size:11px;opacity:.85}
+.sphase{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--glass);border:1px solid var(--edge)}
+.sphase small{display:block;font-size:11.5px;color:var(--soft)}.sphase>div>b{font:600 15px Sora,sans-serif}.sphase>span{font-size:13px;color:var(--soft)}.sphase>span b{color:var(--ink);font-size:16px}
+.spbar{grid-column:1/-1;height:6px;border-radius:4px;background:var(--glass2);overflow:hidden}.spbar i{display:block;height:100%;border-radius:4px;background:var(--pc)}
+.road{position:relative;margin-top:18px;padding-left:6px}
+.rv{position:relative;padding-left:30px}.rv:before{content:"";position:absolute;left:7px;top:0;bottom:0;width:3px;background:var(--pc);opacity:.55}.rv:last-child:before{bottom:50%}.rv:first-child:before{top:24px}
+.rdot{position:absolute;left:1px;top:50%;width:15px;height:15px;margin-top:-7.5px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 4px var(--bg)}
+.rph{padding-top:14px;padding-bottom:6px}.rph .rdot{width:19px;height:19px;left:-1px;margin-top:0;top:16px;border-radius:6px}
+.rpc b{display:block;font:700 15px Sora,sans-serif;color:var(--pc)}.rpc small{font-size:12.5px;color:var(--soft)}
+.rtoday{padding:6px 0 6px 30px}.rtoday .rdot{background:var(--or);box-shadow:0 0 0 4px var(--bg),0 0 0 7px color-mix(in srgb,var(--or) 35%,transparent)}.rtl{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--or);padding:3px 10px;border-radius:999px}
+.rrace{padding-top:6px;padding-bottom:6px}.rrace .rdot{background:var(--c);width:17px;height:17px;margin-top:-8.5px;left:0;border:3px solid var(--bg);box-shadow:none}
+.rrc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.rdate{width:46px;height:50px;flex:none;border-radius:13px;background:var(--c);color:#0D1A24;display:grid;place-content:center;text-align:center;line-height:1}.rdate b{font:800 19px Sora,sans-serif}.rdate small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase}
+.rinfo{flex:1;min-width:0}.rinfo strong{display:block;font-size:15px}.rinfo small{display:block;color:var(--soft);font-size:12.5px}.rinfo span{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--c)}
+.rdays{flex:none;text-align:center;line-height:1;min-width:40px}.rdays b{display:block;font:700 19px Sora,sans-serif}.rdays small{font-size:10.5px;color:var(--soft)}
+.rrace.next .rrc{border-color:var(--c);box-shadow:0 8px 22px color-mix(in srgb,var(--c) 25%,transparent)}
+.rv.past{opacity:.5}
+html[data-theme=light] .rrc,html[data-theme=light] .sphase{background:#fff;box-shadow:0 3px 14px rgba(13,26,36,.06)}html[data-theme=light] .rinfo span{filter:brightness(.8)}
+#season.season,html[data-theme=light] #season.season{padding:0;background:none;border:0;box-shadow:none;margin-bottom:0}
 .view[hidden]{display:none}
+
 .week-card{padding:22px 20px 18px;position:relative;overflow:hidden}
 .wc-head{display:flex;align-items:center;gap:12px}
 .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--edge);flex:none}
@@ -515,20 +539,23 @@ function renderZonas(){buildZones();const v=vamK(),[y,mo,da]=VAM_TEST.date.split
 const RMETA={'2027-01-09':['#8FD19E','10′','Reto 1'],'2027-01-16':['#4FA3D1','15′','Reto 2'],'2027-01-23':['#FFC83D','28′','Reto 3'],'2027-02-01':['#FF4D4D','5 km','🏁 Objetivo']};
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function renderCarreras(){
-  const S=START,E=PHASES[PHASES.length-1][1],T=days(S,E),X=d=>Math.max(0,Math.min(100,days(S,d)/T*100));
-  const ph=PHASES.map(([a,b,n],i)=>`<span class="ph p${i}" style="left:${X(a)}%;width:${X(addD(b,1))-X(a)}%" title="${esc(n)}"></span>`).join('');
-  const pins=RACES.map(r=>{const m=RMETA[r[0]]||['#fff'];return `<i class="pin${days(today,r[0])<0?' done':''}" style="left:${X(r[0])}%;--c:${m[0]}"></i>`}).join('');
-  const months=['2027-01-01'].map(d=>`<span style="left:${X(d)}%">${MES[+d.slice(5,7)-1]}</span>`).join('');
-  const cp=PHASES.findIndex(([a,b])=>today>=a&&today<=b),nx=PHASES.find(([a])=>a>today);
-  let phh='';if(cp>=0){const[a,b,n]=PHASES[cp],left=days(today,b),tot=days(a,b)+1,pc=Math.round((days(a,today)+1)/tot*100);phh=`<div class="sph"><div><small>Fase actual</small><b><i class="p${cp}"></i>${esc(n)}</b><span>Termina el ${esc(fmtShort(b))}${nx?' · después: '+esc(nx[2]):''}</span></div><div class="sdl"><b>${left}</b><small>${left===1?'día':'días'}</small></div></div><div class="spb"><i class="p${cp}" style="width:${pc}%"></i></div>`}
-  else if(nx)phh=`<div class="sph"><div><small>Próxima fase</small><b>${esc(nx[2])}</b></div><div class="sdl"><b>${days(today,nx[0])}</b><small>${days(today,nx[0])===1?'día':'días'}</small></div></div>`;
-  $('season').innerHTML=phh+`<div class="strack">${ph}${pins}<b class="snow" style="left:${X(today)}%"><em>hoy</em></b></div><div class="smon">${months}</div>
-   <div class="sleg">${PHASES.map(([a,b,n],i)=>`<span><i class="p${i}"></i>${esc(n)}</span>`).join('')}</div>`;
-  let first=true;
-  $('rList').innerHTML=RACES.map(r=>{const n=days(today,r[0]),m=RMETA[r[0]]||['#FF6B1A','',''],past=n<0,d=pd(r[0]),nx=!past&&first;if(nx)first=false;
-    return `<div class="rc${past?' past':''}${nx?' next':''}" style="--c:${m[0]}"><div class="rd"><b>${r[3]?'?':d.getDate()}</b><small>${MES[d.getMonth()]}</small></div>
-    <div class="rb"><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p><div class="rt">${m[1]?`<span>${esc(m[1])}</span>`:''}${m[2]?`<span class="g">🎯 ${esc(m[2])}</span>`:''}</div></div>
-    <div class="rn">${past?'<b>✓</b>':r[3]?'<small>por<br>cerrar</small>':`<b>${n}</b><small>días</small>`}</div></div>`}).join('')}
+  const pc=i=>{const e=document.createElement('i');e.className='p'+i;e.style.display='none';document.body.appendChild(e);const c=getComputedStyle(e).backgroundColor;e.remove();return c};
+  const nr=nextRace(),cp=PHASES.findIndex(([a,b])=>today>=a&&today<=b);
+  let hero='';
+  if(nr){const m=RMETA[nr[0]]||['#FF6B1A','',''],n=days(today,nr[0]),d=pd(nr[0]),tot=Math.max(1,days(START,nr[0])),pct=Math.max(0,Math.min(100,Math.round((tot-n)/tot*100)));
+    hero=`<div class="shero" style="--c:${m[0]}"><div class="shl"><small>${nr===RACES[RACES.length-1]?'Objetivo':'Próximo objetivo'}</small><h3>${esc(nr[1])}</h3><p>${nr[3]?'Fecha por cerrar':esc(d.getDate()+' '+MES[d.getMonth()])+' · '+esc(nr[2])}</p>${m[2]?`<span class="sgoal">🎯 ${esc(m[2])}</span>`:''}</div>
+    <div class="sring" style="--p:${pct}"><div><b>${nr[3]?'?':n}</b><small>${nr[3]?'':n===1?'día':'días'}</small></div></div></div>`}
+  if(cp>=0){const[a,b,nm]=PHASES[cp],left=days(today,b),tot=days(a,b)+1,pct=Math.round((days(a,today)+1)/tot*100);
+    hero+=`<div class="sphase" style="--pc:${pc(cp)}"><div><small>Fase actual</small><b>${esc(nm)}</b></div><span>${left===0?'Último día':'Quedan <b>'+left+'</b> '+(left===1?'día':'días')}</span><div class="spbar"><i style="width:${pct}%"></i></div></div>`}
+  $('season').innerHTML=hero;
+  const ev=[];PHASES.forEach(([a,b,nm],i)=>ev.push({k:0,d:a,b,nm,i}));RACES.forEach(r=>ev.push({k:2,d:r[0],r}));ev.push({k:1,d:today});
+  ev.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.k-y.k);
+  let ph=-1;
+  $('rList').innerHTML='<div class="road">'+ev.map(e=>{if(e.k===0)ph=e.i;const col=ph>=0?pc(ph):'var(--edge)';
+    if(e.k===0){const wk=Math.round((days(e.d,e.b)+1)/7*10)/10,past=e.b<today;return `<div class="rv rph${past?' past':''}" style="--pc:${col}"><span class="rdot"></span><div class="rpc"><b>${esc(e.nm)}</b><small>${esc(fmtShort(e.d))} – ${esc(fmtShort(e.b))} · ${String(wk).replace('.',',')} ${wk===1?'semana':'semanas'}</small></div></div>`}
+    if(e.k===1)return `<div class="rv rtoday" style="--pc:${col}"><span class="rdot"></span><span class="rtl">Hoy · ${esc(fmtShort(today))}</span></div>`;
+    const r=e.r,m=RMETA[r[0]]||['#FF6B1A','',''],n=days(today,r[0]),past=n<0,d=pd(r[0]),isNext=r===nr;
+    return `<div class="rv rrace${past?' past':''}${isNext?' next':''}" style="--pc:${col};--c:${m[0]}"><span class="rdot"></span><div class="rrc"><div class="rdate"><b>${r[3]?'?':d.getDate()}</b><small>${MES[d.getMonth()]}</small></div><div class="rinfo"><strong>${esc(r[1])}</strong><small>${esc(r[2])}</small>${m[2]||m[1]?`<span>${[m[1],m[2]?'🎯 '+m[2]:''].filter(Boolean).map(esc).join(' · ')}</span>`:''}</div><div class="rdays">${past?'✓':r[3]?'<small>por cerrar</small>':`<b>${n}</b><small>${n===1?'día':'días'}</small>`}</div></div></div>`}).join('')+'</div>'}
 
 function renderCoach(){if($("tDate")&&!$("tDate").value){$("tDate").value=VAM_TEST.date;$("tM").value=VAM_TEST.m}
   $('logList').innerHTML=Object.entries(logs).filter(([id])=>plan[id]).sort((a,b)=>(plan[b[0]].date||'').localeCompare(plan[a[0]].date||'')).slice(0,30).map(([id,l])=>`<div class="log"><strong>${esc(fmtShort(plan[id].date))} · ${esc(plan[id].title)}</strong><span>${l.done?'Hecho':'Pendiente'}${l.km?' · '+esc(nf(+l.km))+' km':''}${l.min?' · '+esc(l.min)+' min':''}${l.rpe?' · RPE '+esc(l.rpe):''}</span>${l.feel?`<p style="margin:6px 0 0">${esc(l.feel)}</p>`:''}</div>`).join('')||'<div class="glass empty">Todavía no hay registros.</div>';
@@ -679,7 +706,7 @@ $('reload').onclick=()=>checkUpdate(true);
 const themeQ=matchMedia('(prefers-color-scheme: light)');function applyTheme(){let t=null;try{t=localStorage.getItem('rs_theme')}catch(e){}const th=t||(themeQ.matches?'light':'dark');document.documentElement.dataset.theme=th;$('theme').innerHTML=th==='light'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';$('theme').setAttribute('aria-label',th==='light'?'Cambiar a modo oscuro':'Cambiar a modo claro');document.querySelector('meta[name=theme-color]')?.setAttribute('content',th==='light'?'#F3F0EA':'#0D1A24')}
 $('theme').onclick=()=>{const nx=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('rs_theme',nx)}catch(e){}applyTheme()};themeQ.addEventListener?.('change',applyTheme);applyTheme();
 $('raceTile').onclick=()=>go('carreras');$('raceTile').onkeydown=e=>{if(e.key==='Enter')go('carreras')};
-const APP_VER='202612221130';
+const APP_VER='202612221140';
 async function checkUpdate(force){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname))return force&&location.reload();
   try{const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APP_VER='(\d+)'/);
     if(force||(m&&m[1]!==APP_VER))location.replace(location.pathname+'?v='+(m?m[1]:Date.now()))}catch(e){if(force)location.reload()}}
